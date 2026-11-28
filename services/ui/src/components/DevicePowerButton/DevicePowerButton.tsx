@@ -41,7 +41,7 @@ const DevicePowerButton = ({ device, onPowerChange }: DevicePowerButtonProps) =>
                 buttonType={isLock ? "unlock" : "on"}
                 icon={isLock ? "stateUnlocked" : "stateOn"}
                 aria-label={t(`common.${isLock ? "lock" : "power"} on`, {
-                    device: device.display_name,
+                    device: device.display_name ?? device.name,
                 })}
                 onClick={handlePowerOn}
             />
@@ -50,7 +50,7 @@ const DevicePowerButton = ({ device, onPowerChange }: DevicePowerButtonProps) =>
                 buttonType={isLock ? "lock" : "off"}
                 icon={isLock ? "stateLocked" : "stateOff"}
                 aria-label={t(`common.${isLock ? "lock" : "power"} off`, {
-                    device: device.display_name,
+                    device: device.display_name ?? device.name,
                 })}
                 onClick={handlePowerOff}
             />
