@@ -71,7 +71,9 @@ const Time = ({ time, ...props }: TimeProps) => {
                 {t(`common.datetime.relative.${unit}`, { time: value })}
             </time>
 
-            <Tooltip {...tooltipProps}>{t("common.datetime.date", { time: date })}</Tooltip>
+            <Tooltip {...tooltipProps}>
+                {t("common.datetime.date", { time: date.toString() })}
+            </Tooltip>
         </>
     );
 };
