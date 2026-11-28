@@ -51,7 +51,7 @@
         "@tanstack/react-virtual": "^3.11.2",
         "chroma-js": "^3.1.2",
         "classnames": "^2.5.1",
-        "i18next": "^23.16.5",
+        "i18next": "^26.3.4",
         "i18next-browser-languagedetector": "^8.0.0",
         "i18next-http-backend": "^4.0.2",
         "jwt-decode": "^4.0.0",
