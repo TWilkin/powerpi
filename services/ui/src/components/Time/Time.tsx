@@ -72,7 +72,7 @@ const Time = ({ time, ...props }: TimeProps) => {
             </time>
 
             <Tooltip {...tooltipProps}>
-                {t("common.datetime.date", { time: date.toString() })}
+                {t("common.datetime.date", { time: date.getTime().toString() })}
             </Tooltip>
         </>
     );
