@@ -73,6 +73,7 @@
         "multer": "^2.0.1",
         "on-headers": "^1.1.0",
         "optionator": "^0.9.3",
+        "parse5": "^8.1.1",
         "picomatch": "^4.0.4",
         "postcss": "^8.5.23",
         "postcss-selector-parser": "^7.1.6",
