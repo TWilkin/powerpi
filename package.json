@@ -62,7 +62,7 @@
         "express": "^4.21.2",
         "fast-uri": "^3.1.9",
         "follow-redirects": "^1.16.2",
-        "glob": "^14.0.2",
+        "glob": "^15.0.14",
         "got": "^13.0.0",
         "i18next": "^26.3.4",
         "immutable": "^4.3.9",
