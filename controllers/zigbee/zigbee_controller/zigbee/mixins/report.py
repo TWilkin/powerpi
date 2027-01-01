@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from asyncio import Lock, get_event_loop, timeout
+from asyncio import Lock, create_task, tasks, timeout
 from dataclasses import dataclass
 
 from zigpy.device import Device as ZigPyDevice
@@ -127,14 +127,13 @@ class ZigbeeReportMixin(ABC):
                     raise
 
         def on_device_appear(device: ZigPyDevice):
-            nonlocal registered
-
             ieee = EUI64(device.ieee)
 
             if not registered and ieee == self.ieee and device.nwk == self.nwk:
                 # this is the current device, so we can call register again
-                loop = get_event_loop()
-                loop.run_until_complete(register_once(True))
+                task = create_task(register_once(True))
+                tasks.add(task)
+                task.add_done_callback(tasks.discard)
 
         join_listener = DeviceJoinListener(on_device_appear)
         message_listener = HandleMessageListener(on_device_appear)
