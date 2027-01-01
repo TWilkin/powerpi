@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from asyncio import Lock, get_event_loop
+from asyncio import Lock, get_event_loop, timeout
 from dataclasses import dataclass
 
 from zigpy.device import Device as ZigPyDevice
@@ -56,69 +56,73 @@ class ZigbeeReportMixin(ABC):
         message_listener: HandleMessageListener | None
 
         async def register():
-            nonlocal lock
+            nonlocal registered
+            try:
+                await cluster.bind()
+
+                reports: dict[ZCLAttributeDef, ReportingConfig] = {}
+                for attribute in attributes:
+                    attribute_def = getattr(
+                        cluster.AttributeDefs, attribute
+                    )
+
+                    data_type = DataType.from_type_id(
+                        attribute_def.zcl_type
+                    ).type_class
+                    reportable_change = 1 if data_type == DataClass.Analog else None
+
+                    reports[attribute_def] = ReportingConfig(
+                        min_interval,
+                        max_interval,
+                        reportable_change
+                    )
+
+                result = await cluster.configure_reporting_multiple(reports)
+
+                failed = [
+                    record for record in result
+                    if record.status != Status.SUCCESS
+                ]
+                if not result or failed:
+                    self.log_warning(
+                        'Registered %d of %d report(s), will try again when it reappears: %s',
+                        len(reports) - len(failed),
+                        len(reports),
+                        [
+                            (record.attrid, record.status)
+                            for record in failed
+                        ]
+                    )
+                    return
+
+                self.log_info('Registered %d report(s)', len(reports))
+
+                registered = True
+
+                if join_listener is not None:
+                    self._zigbee_controller.remove_listener(join_listener)
+
+                if message_listener is not None:
+                    self._zigbee_controller.remove_listener(
+                        message_listener
+                    )
+
+                return
+            except TimeoutError:
+                self.log_warning(
+                    'Registering report(s) failed, likely the device is not on, will try again when it reappears'
+                )
+            except Exception as ex:
+                self.log_error(ex)
+                raise
+
+        async def register_once():
             async with lock:
-                nonlocal registered
                 if registered:
                     return
 
-                try:
-                    await cluster.bind()
-
-                    reports: dict[ZCLAttributeDef, ReportingConfig] = {}
-                    for attribute in attributes:
-                        attribute_def = getattr(
-                            cluster.AttributeDefs, attribute
-                        )
-
-                        data_type = DataType.from_type_id(
-                            attribute_def.zcl_type
-                        ).type_class
-                        reportable_change = 1 if data_type == DataClass.Analog else None
-
-                        reports[attribute_def] = ReportingConfig(
-                            min_interval,
-                            max_interval,
-                            reportable_change
-                        )
-
-                    result = await cluster.configure_reporting_multiple(reports)
-
-                    failed = [
-                        record for record in result
-                        if record.status != Status.SUCCESS
-                    ]
-                    if not result or failed:
-                        self.log_warning(
-                            'Registered %d of %d report(s), will try again when it reappears: %s',
-                            len(reports) - len(failed),
-                            len(reports),
-                            [
-                                (record.attrid, record.status)
-                                for record in failed
-                            ]
-                        )
-                        return
-
-                    self.log_info('Registered %d report(s)', len(reports))
-
-                    registered = True
-
-                    nonlocal join_listener
-                    if join_listener is not None:
-                        self._zigbee_controller.remove_listener(join_listener)
-
-                    nonlocal message_listener
-                    if message_listener is not None:
-                        self._zigbee_controller.remove_listener(
-                            message_listener
-                        )
-
-                    return
-                except TimeoutError:
-                    self.log_warning(
-                        'Bind failed, likely the device is not on, will try again when it reappears'
-                    )
+                async with timeout(10):
+                    await register()
 
         def on_device_appear(device: ZigPyDevice):
             nonlocal registered
@@ -129,7 +133,7 @@ class ZigbeeReportMixin(ABC):
                 # this is the current device, so we can call register again
                 self.log_info('Device appeared, re-attempting bind')
                 loop = get_event_loop()
-                loop.run_until_complete(register())
+                loop.run_until_complete(register_once())
 
         join_listener = DeviceJoinListener(on_device_appear)
         message_listener = HandleMessageListener(on_device_appear)
@@ -139,7 +143,7 @@ class ZigbeeReportMixin(ABC):
 
         self.__add_report_listener(cluster)
 
-        await register()
+        await register_once()
 
     def __add_report_listener(self, cluster: Cluster):
         def on_report(frame: ZCLHeader, report: AttributeReport):
