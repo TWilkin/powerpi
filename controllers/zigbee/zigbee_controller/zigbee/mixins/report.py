@@ -39,6 +39,9 @@ class ZigbeeReportMixin(ABC):
         if len(attributes) == 0:
             return
 
+        max_interval = min(frequency, 0xFFFE)
+        min_interval = min(max_interval, 60 * 60)
+
         registered = False
         lock = Lock()
         join_listener: DeviceJoinListener | None
@@ -60,8 +63,8 @@ class ZigbeeReportMixin(ABC):
                             cluster.AttributeDefs, attribute)
 
                         reports[attribute_def] = ReportingConfig(
-                            min_interval=frequency,
-                            max_interval=frequency,
+                            min_interval,
+                            max_interval,
                             reportable_change=0
                         )
 
