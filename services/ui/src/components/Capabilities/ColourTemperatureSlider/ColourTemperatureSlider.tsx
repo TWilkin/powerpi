@@ -32,7 +32,9 @@ const ColourTemperatureSlider = ({ device, range, disabled, mutateAsync }: Colou
             min={range.min}
             max={range.max}
             unit="kelvin"
-            label={t("common.capability.colour temperature", { device: device.display_name })}
+            label={t("common.capability.colour temperature", {
+                device: device.display_name ?? device.name,
+            })}
             lowIcon="colourTemperatureLow"
             highIcon="colourTemperatureHigh"
             disabled={disabled}

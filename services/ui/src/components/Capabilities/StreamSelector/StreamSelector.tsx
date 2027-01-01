@@ -35,7 +35,9 @@ const StreamSelector = ({ device, streams, disabled, mutateAsync }: StreamSelect
             <Select
                 value={device.additionalState?.stream}
                 options={options}
-                label={t("common.capability.stream", { device: device.display_name })}
+                label={t("common.capability.stream", {
+                    device: device.display_name ?? device.name,
+                })}
                 disabled={disabled}
                 onChange={handleChange}
             />

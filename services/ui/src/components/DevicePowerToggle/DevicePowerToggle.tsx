@@ -59,14 +59,14 @@ const DevicePowerToggle = ({ device, ...props }: DevicePowerToggleProps) => {
             case DeviceState.On:
                 return {
                     checked: true,
-                    label: t(`common.${key} off`, { device: device.display_name }),
+                    label: t(`common.${key} off`, { device: device.display_name ?? device.name }),
                 };
 
             case DeviceState.Off:
             case DeviceState.Unknown:
                 return {
                     checked: false,
-                    label: t(`common.${key} on`, { device: device.display_name }),
+                    label: t(`common.${key} on`, { device: device.display_name ?? device.name }),
                 };
         }
     }, [device.display_name, device.state, isLock, t]);

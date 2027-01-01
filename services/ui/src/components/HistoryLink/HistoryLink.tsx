@@ -18,7 +18,7 @@ const HistoryLink = ({ device }: HistoryLinkProps) => {
         <Link
             to={RouteBuilder.build(Route.Root, Route.History, device.name)}
             className={classNames(buttonStyles("icon"), "rounded border border-border")}
-            aria-label={t("common.history link", { device: device.display_name })}
+            aria-label={t("common.history link", { device: device.display_name ?? device.name })}
         >
             <Icon icon="history" />
         </Link>

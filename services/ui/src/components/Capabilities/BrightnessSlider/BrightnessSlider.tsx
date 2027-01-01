@@ -23,7 +23,9 @@ const BrightnessSlider = ({ device, disabled, mutateAsync }: BrightnessSliderPro
             min={0}
             max={100}
             unit="percentage"
-            label={t("common.capability.brightness", { device: device.display_name })}
+            label={t("common.capability.brightness", {
+                device: device.display_name ?? device.name,
+            })}
             lowIcon="brightnessLow"
             highIcon="brightnessHigh"
             disabled={disabled}

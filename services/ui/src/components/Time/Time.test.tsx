@@ -73,7 +73,7 @@ describe("Time", () => {
 
     test("tooltip", async () => {
         const time = new Date();
-        time.setTime(0);
+        time.setTime(60 * 60 * 24 * 1000);
 
         render(<Time time={time.getTime()} />);
 
@@ -86,6 +86,6 @@ describe("Time", () => {
 
         const tooltip = screen.getByRole("tooltip");
         expect(tooltip).toBeInTheDocument();
-        expect(tooltip).toHaveTextContent(/1 January 1970 at /);
+        expect(tooltip).toHaveTextContent(/2 January 1970 at /);
     });
 });

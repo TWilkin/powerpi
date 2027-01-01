@@ -47,7 +47,9 @@ const CapabilityButton = ({ device }: CapabilityButtonProps) => {
         <Button
             buttonType="icon"
             className={classNames(capabilityClasses, "relative")}
-            aria-label={t("common.capability.button", { device: device.display_name })}
+            aria-label={t("common.capability.button", {
+                device: device.display_name ?? device.name,
+            })}
             onClick={handleClick}
         >
             <DeviceIcon type={device.type} />
