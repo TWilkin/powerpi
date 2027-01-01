@@ -37,5 +37,5 @@ class ZigbeeBatteryMixin(BatteryMixin, ZigbeeReportMixin):
         await self._register_reports(
             cluster,
             attributes,
-            24 * 60 * 60  # 1 day
+            12 * 60 * 60  # 12 hours
         )
