@@ -5,7 +5,15 @@ from dataclasses import dataclass
 from zigpy.device import Device as ZigPyDevice
 from zigpy.types import EUI64
 from zigpy.zcl.clusters import Cluster
-from zigpy.zcl.foundation import Attribute, GeneralCommand, Status, ZCLAttributeDef, ZCLHeader
+from zigpy.zcl.foundation import (
+    Attribute,
+    DataClass,
+    DataType,
+    GeneralCommand,
+    Status,
+    ZCLAttributeDef,
+    ZCLHeader
+)
 from zigpy.zcl.helpers import ReportingConfig
 
 from zigbee_controller.zigbee import (
@@ -60,12 +68,18 @@ class ZigbeeReportMixin(ABC):
                     reports: dict[ZCLAttributeDef, ReportingConfig] = {}
                     for attribute in attributes:
                         attribute_def = getattr(
-                            cluster.AttributeDefs, attribute)
+                            cluster.AttributeDefs, attribute
+                        )
+
+                        data_type = DataType.from_type_id(
+                            attribute_def.zcl_type
+                        ).type_class
+                        reportable_change = 1 if data_type == DataClass.Analog else None
 
                         reports[attribute_def] = ReportingConfig(
                             min_interval,
                             max_interval,
-                            reportable_change=0
+                            reportable_change
                         )
 
                     result = await cluster.configure_reporting_multiple(reports)
