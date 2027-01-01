@@ -116,8 +116,11 @@ class ZigbeeReportMixin(ABC):
                 self.log_error(ex)
                 raise
 
-        async def register_once():
+        async def register_once(reappear: bool):
             async with lock:
+                if reappear:
+                    self.log_info('Device appeared, re-attempting bind')
+
                 if registered:
                     return
 
@@ -131,9 +134,8 @@ class ZigbeeReportMixin(ABC):
 
             if not registered and ieee == self.ieee and device.nwk == self.nwk:
                 # this is the current device, so we can call register again
-                self.log_info('Device appeared, re-attempting bind')
                 loop = get_event_loop()
-                loop.run_until_complete(register_once())
+                loop.run_until_complete(register_once(True))
 
         join_listener = DeviceJoinListener(on_device_appear)
         message_listener = HandleMessageListener(on_device_appear)
@@ -143,7 +145,7 @@ class ZigbeeReportMixin(ABC):
 
         self.__add_report_listener(cluster)
 
-        await register_once()
+        await register_once(False)
 
     def __add_report_listener(self, cluster: Cluster):
         def on_report(frame: ZCLHeader, report: AttributeReport):
