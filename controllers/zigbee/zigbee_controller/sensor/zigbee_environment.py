@@ -21,6 +21,7 @@ class ZigbeeEnvironmentSensor(Sensor, ZigbeeBatteryMixin, ZigbeeReportMixin, Zig
         **kwargs
     ):
         Sensor.__init__(self, **kwargs)
+        ZigbeeBatteryMixin.__init__(self)
         ZigbeeMixin.__init__(self, **kwargs)
 
         self.__metrics = metrics

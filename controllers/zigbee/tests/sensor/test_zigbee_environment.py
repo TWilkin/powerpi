@@ -22,6 +22,7 @@ class TestZigbeeEnvironmentSensor(SensorTestBase, InitialisableMixinTestBase):
         (0x0405, 10, 'humidity', '%', 1234, 12.34, True),  # correct humidity
         (0x0402, 10, 'temperature', '°C', 4321,
          43.21, True),  # correct temperature
+        (0x0001, 20, 'battery', '%', 123, 61.5, True),  # correct battery
         (0x0405, 10, 'humidity', '%', 0xFFFF, 0, False),  # invalid humidity
         (0x0402, 10, 'temperature', '°C', 0x8000, 0, False),  # invalid temperature
         (40, 10, '', '', 123, 0, False),  # invalid cluster
@@ -85,7 +86,8 @@ class TestZigbeeEnvironmentSensor(SensorTestBase, InitialisableMixinTestBase):
         zigbee_in_cluster.configure_reporting_multiple.return_value = future
 
         type(zigbee_in_cluster).attributes_by_name = PropertyMock(return_value={
-            'measured_value': Attribute(10)
+            'measured_value': Attribute(10),
+            'battery_percentage_remaining': Attribute(20),
         })
 
         zigbee_in_cluster.AttributeDefs.battery_percentage_remaining.zcl_type \
