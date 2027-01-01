@@ -83,13 +83,12 @@ class ZigbeeReportMixin(ABC):
                         )
 
                     result = await cluster.configure_reporting_multiple(reports)
-                    records = result[0]
 
                     failed = [
-                        record for record in records
+                        record for record in result
                         if record.status != Status.SUCCESS
                     ]
-                    if not records or failed:
+                    if not result or failed:
                         self.log_warning(
                             'Registered %d of %d report(s), will try again when it reappears: %s',
                             len(reports) - len(failed),
