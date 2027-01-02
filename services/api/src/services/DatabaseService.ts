@@ -101,8 +101,9 @@ export default class DatabaseService {
             { name: "action", value: action },
         ];
 
+        // count is a bigint, which pg returns as a string unless we cast it
         return await this.query<{ count: number }>(
-            this.generateQuery("SELECT COUNT(*) FROM mqtt", "", dbQueryParams),
+            this.generateQuery("SELECT COUNT(*)::int FROM mqtt", "", dbQueryParams),
             params,
         );
     }
