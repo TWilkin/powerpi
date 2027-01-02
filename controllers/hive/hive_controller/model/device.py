@@ -29,7 +29,12 @@ class DeviceData:
 
 
 @dataclass
-class Status:
+class BatteryStatus:
+    state: int
+
+
+@dataclass
+class TemperatureStatus:
     current_temperature: float
     target_temperature: float
     _state: str | None
@@ -69,7 +74,7 @@ class HiveDevice:
     hive_name: str
     hive_type: str
     data: DeviceData
-    status: Status | None
+    status: BatteryStatus | TemperatureStatus | None
     _temperature_unit: str | None
 
     @property
