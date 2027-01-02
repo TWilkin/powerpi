@@ -1671,14 +1671,14 @@ windows-terminal = ["colorama (>=0.4.6)"]
 
 [[package]]
 name = "pyhive-integration"
-version = "1.0.10"
+version = "1.0.11"
 description = "A Python library to interface with the Hive API"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "pyhive_integration-1.0.10-py2.py3-none-any.whl", hash = "sha256:81ad6de2fa8bb99582c042c19c4d70cc76a4f732deed559ca64129c4f026197b"},
-    {file = "pyhive_integration-1.0.10.tar.gz", hash = "sha256:5a5a7b980073529da493a4361bfe3bf224ee48e8f6f59000f5f87791363eeade"},
+    {file = "pyhive_integration-1.0.11-py2.py3-none-any.whl", hash = "sha256:965fe451cdb0dc7003100918eab420d001ed1364dd115ac7eaf1cba07ae5e401"},
+    {file = "pyhive_integration-1.0.11.tar.gz", hash = "sha256:549540eafbfe7d7d775a3ae71a1a13fe44cf8fdfddd5663581ccde1b3167b524"},
 ]
 
 [package.dependencies]
@@ -2222,4 +2222,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.12"
-content-hash = "449e90a0c13a25c32374f0c1961fe3236ca1c80c307e6abf77bfc0ae545f4221"
+content-hash = "004963cf2b7970b3a3df43921dbabd5e99f445daf29fa50097b8cedaee466dec"
