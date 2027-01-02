@@ -31,7 +31,7 @@ function historyQuery(
                 return new Date(minimumDate);
             }
 
-            return new Date();
+            return undefined;
         },
     };
 }

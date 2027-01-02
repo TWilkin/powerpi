@@ -65,3 +65,44 @@ describe("useInfiniteQueryHistory", () => {
         await waitFor(() => expect(result.current?.data.pages[0]).toBe(data));
     });
 });
+
+describe("history pagination", () => {
+    test("stops when a page has no records", async () => {
+        mocks.api.getHistory.mockReset();
+        mocks.api.getHistory.mockResolvedValue({ data: [], records: 0 });
+
+        const { result } = renderHook(
+            () => useInfiniteQueryHistory(undefined, undefined, undefined, undefined),
+            { wrapper: Wrapper },
+        );
+
+        await waitFor(() => expect(result.current?.data.pages).toHaveLength(1));
+        expect(result.current.hasNextPage).toBe(false);
+    });
+
+    test("continues from the oldest timestamp", async () => {
+        mocks.api.getHistory.mockReset();
+        const older = "2025-01-01T00:00:00.000Z";
+        mocks.api.getHistory.mockResolvedValue({
+            data: [data.data[0], { ...data.data[0], timestamp: older }],
+            records: 2,
+        });
+
+        const { result } = renderHook(
+            () => useInfiniteQueryHistory(undefined, undefined, undefined, undefined),
+            { wrapper: Wrapper },
+        );
+
+        await waitFor(() => expect(result.current?.data.pages).toHaveLength(1));
+        expect(result.current.hasNextPage).toBe(true);
+        await result.current.fetchNextPage();
+        expect(mocks.api.getHistory).toHaveBeenLastCalledWith(
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            new Date(older),
+            50,
+        );
+    });
+});
