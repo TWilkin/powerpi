@@ -1,2 +1,2 @@
 from .authentication import AuthenticationResult
-from .device import HiveDevice
+from .device import HiveBatteryDevice, HiveThermostatDevice

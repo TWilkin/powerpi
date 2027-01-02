@@ -1,6 +1,6 @@
 from powerpi_common.device.mixin import InitialisableMixin
 
-from hive_controller.model import HiveDevice
+from hive_controller.model import HiveBatteryDevice, HiveThermostatDevice
 
 from .hive_client import HiveClient
 
@@ -20,13 +20,10 @@ class HiveDeviceMixin(InitialisableMixin):
     async def battery_device(self):
         device = self.__get_hive_device('Battery')
         await self.__hive_client.update(device)
-        self.log_info(device)
 
         data = await self.__hive_client.client.sensor.getSensor(device)
-        self.log_info(data)
 
-        result = HiveDevice.parse(data)
-        self.log_info(result)
+        result = HiveBatteryDevice.parse(data)
 
         return result
 
@@ -36,7 +33,7 @@ class HiveDeviceMixin(InitialisableMixin):
 
         if device is not None:
             data = await self.__hive_client.client.heating.getClimate(device)
-            result = HiveDevice.parse(data)
+            result = HiveThermostatDevice.parse(data)
 
             result.status.state = await self.__hive_client.client.heating.getState(device)
 

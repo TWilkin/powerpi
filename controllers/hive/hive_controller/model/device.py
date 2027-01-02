@@ -73,8 +73,21 @@ class TemperatureStatus:
 class HiveDevice:
     hive_name: str
     hive_type: str
+
+
+@dataclass
+class HiveBatteryDevice(HiveDevice):
     data: DeviceData
-    status: BatteryStatus | TemperatureStatus | None
+    status: BatteryStatus | None
+
+    @staticmethod
+    def parse(data: dict):
+        return parse(HiveBatteryDevice, ALIAS_MAP, data)
+
+
+@dataclass
+class HiveThermostatDevice(HiveDevice):
+    status: TemperatureStatus | None
     _temperature_unit: str | None
 
     @property
@@ -86,4 +99,4 @@ class HiveDevice:
 
     @staticmethod
     def parse(data: dict):
-        return parse(HiveDevice, ALIAS_MAP, data)
+        return parse(HiveThermostatDevice, ALIAS_MAP, data)
