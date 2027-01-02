@@ -1,12 +1,11 @@
 from asyncio import Future
-from typing import List, Tuple
 from unittest.mock import PropertyMock
 
 import pytest
 from powerpi_common.logger import Logger, LogMixin
 from pytest_mock import MockerFixture
 from zigpy.zcl.clusters import Cluster
-from zigpy.zcl.foundation import Attribute, GeneralCommand, Status
+from zigpy.zcl.foundation import Attribute, DataType, GeneralCommand, Status
 
 from zigbee_controller.zigbee import ClusterGeneralCommandListener, ZigbeeController
 from zigbee_controller.zigbee.mixins import ZigbeeReportMixin
@@ -18,7 +17,7 @@ class ExampleSensor(ZigbeeReportMixin, LogMixin):
         self.__controller = controller
         self._logger = powerpi_logger
 
-        self.report_called: List[Tuple[Cluster, Attribute]] = []
+        self.report_called: list[tuple[Cluster, Attribute]] = []
 
     @property
     def _zigbee_device(self):
@@ -31,7 +30,7 @@ class ExampleSensor(ZigbeeReportMixin, LogMixin):
     def on_report(self, cluster: Cluster, attribute: Attribute):
         self.report_called.append((cluster, attribute))
 
-    async def register_reports(self, cluster: Cluster, attributes: List[str], frequency: int):
+    async def register_reports(self, cluster: Cluster, attributes: list[str], frequency: int):
         await self._register_reports(cluster, attributes, frequency)
 
 
@@ -41,7 +40,6 @@ class TestZigbeeReportMixin:
         self,
         subject: ExampleSensor,
         cluster: Cluster,
-        zigbee_controller: ZigbeeController,
         powerpi_logger: Logger,
         mocker: MockerFixture
     ):
@@ -61,16 +59,14 @@ class TestZigbeeReportMixin:
         cluster.configure_reporting_multiple.assert_called_once()
         cluster.add_listener.assert_called_once()
 
-        zigbee_controller.add_listener.assert_called_once()
-
         powerpi_logger.info.assert_called_once_with(
             'Registered %d report(s)', 3
         )
         powerpi_logger.warning.assert_not_called()
 
         # calling the listener works
-        listener: ClusterGeneralCommandListener = cluster.add_listener.call_args_list[
-            0].args[0]
+        listener: ClusterGeneralCommandListener \
+            = cluster.add_listener.call_args_list[0].args[0]
         listener.general_command(
             self.create_zcl_header(GeneralCommand.Report_Attributes, mocker),
             self.create_report([1, 2, 3], mocker)
@@ -86,7 +82,6 @@ class TestZigbeeReportMixin:
         self,
         subject: ExampleSensor,
         cluster: Cluster,
-        zigbee_controller: ZigbeeController,
         powerpi_logger: Logger,
         mocker: MockerFixture
     ):
@@ -106,10 +101,11 @@ class TestZigbeeReportMixin:
         cluster.configure_reporting_multiple.assert_called_once()
         cluster.add_listener.assert_called_once()
 
-        zigbee_controller.add_listener.assert_called_once()
-
         powerpi_logger.warning.assert_called_once_with(
-            'Registered %d of %d report(s), will try again later', 2, 3
+            'Registered %d of %d report(s), will try again when it reappears: %s',
+            2,
+            3,
+            [(2, Status.ABORT)]
         )
         powerpi_logger.info.assert_not_called()
 
@@ -118,7 +114,6 @@ class TestZigbeeReportMixin:
         self,
         subject: ExampleSensor,
         cluster: Cluster,
-        zigbee_controller: ZigbeeController,
         powerpi_logger: Logger
     ):
         future = Future()
@@ -134,11 +129,9 @@ class TestZigbeeReportMixin:
         cluster.configure_reporting_multiple.assert_called_once()
         cluster.add_listener.assert_called_once()
 
-        zigbee_controller.add_listener.assert_called_once()
-
         powerpi_logger.warning.assert_called_once()
         powerpi_logger.warning.assert_called_once_with(
-            'Bind failed, likely the device is not on, will try again when it rejoins'
+            'Registering report(s) failed, likely the device is not on, will try again when it reappears'
         )
         powerpi_logger.info.assert_not_called()
 
@@ -174,15 +167,26 @@ class TestZigbeeReportMixin:
         future.set_result(True)
         zigbee_in_cluster.bind.return_value = future
 
+        zigbee_in_cluster.AttributeDefs.A.zcl_type \
+            = DataType.from_python_type(int).type_id
+        zigbee_in_cluster.AttributeDefs.B.zcl_type \
+            = DataType.from_python_type(int).type_id
+        zigbee_in_cluster.AttributeDefs.C.zcl_type \
+            = DataType.from_python_type(int).type_id
+
         return zigbee_in_cluster
 
-    def create_report_response(self, statuses: List[Status], mocker: MockerFixture):
+    def create_report_response(self, statuses: list[Status], mocker: MockerFixture):
         records = []
+        count = 1
         for status in statuses:
             record = mocker.MagicMock()
+            type(record).attrid = PropertyMock(return_value=count)
             records.append(record)
 
             type(record).status = PropertyMock(return_value=status)
+
+            count += 1
 
         return records
 
@@ -193,7 +197,7 @@ class TestZigbeeReportMixin:
 
         return header
 
-    def create_report(self, attributes: List[Attribute], mocker: MockerFixture):
+    def create_report(self, attributes: list[Attribute], mocker: MockerFixture):
         report = mocker.MagicMock()
 
         type(report).attribute_reports = PropertyMock(return_value=attributes)

@@ -8,7 +8,7 @@ from powerpi_common_test.device.mixin import InitialisableMixinTestBase
 from powerpi_common_test.sensor import SensorTestBase
 from pytest_mock import MockerFixture
 from zigpy.zcl.clusters import Cluster
-from zigpy.zcl.foundation import Status, TypeValue
+from zigpy.zcl.foundation import DataType, Status, TypeValue
 
 from zigbee_controller.sensor import ZigbeeEnergyMonitorSensor
 
@@ -215,6 +215,13 @@ class TestZigbeeEnergyMonitor(SensorTestBase, InitialisableMixinTestBase):
             'rms_current': Attribute(20),
             'rms_voltage': Attribute(30)
         })
+
+        zigbee_in_cluster.AttributeDefs.active_power.zcl_type \
+            = DataType.from_python_type(int).type_id
+        zigbee_in_cluster.AttributeDefs.rms_current.zcl_type \
+            = DataType.from_python_type(int).type_id
+        zigbee_in_cluster.AttributeDefs.rms_voltage.zcl_type \
+            = DataType.from_python_type(int).type_id
 
         return zigbee_in_cluster
 
