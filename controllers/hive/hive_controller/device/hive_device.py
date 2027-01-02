@@ -21,6 +21,8 @@ class HiveDeviceMixin(InitialisableMixin):
         device = self.__get_hive_device('Battery')
         await self.__hive_client.update(device)
 
+        device = self.__hive_client.client.sensor.getSensor(device)
+
         return HiveDevice.parse(device)
 
     async def heating_device(self):
